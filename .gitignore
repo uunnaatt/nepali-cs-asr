@@ -1,0 +1,19 @@
+# audio and large data never go to GitHub (size + consent of speakers)
+data/raw/
+data/codeswitched/audio/
+*.flac
+*.wav
+*.mp3
+*.zip
+
+# model checkpoints
+checkpoints/
+*.safetensors
+*.bin
+
+# python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+.env

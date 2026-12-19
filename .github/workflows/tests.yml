@@ -13,6 +13,6 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install test dependencies
-        run: pip install pytest
+        run: pip install pytest pandas
       - name: Run unit tests
         run: pytest -q

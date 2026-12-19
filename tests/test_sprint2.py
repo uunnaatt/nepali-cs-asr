@@ -79,3 +79,28 @@ def test_summary_totals():
     s = summarise(df)
     assert s["clips"] == 2 and s["tokens"] == 6 and s["english_tokens"] == 1
     assert s["clips_with_any_english"] == 1
+
+
+# ---------- podcast segmentation (pure planning step, no audio needed) ----------
+def _plan(intervals_sec, **kw):
+    import importlib, types
+    sys.modules.setdefault("librosa", types.ModuleType("librosa"))
+    sys.modules.setdefault("soundfile", types.ModuleType("soundfile"))
+    plan_segments = importlib.import_module("segment_audio").plan_segments
+    sr = 16000
+    segs = plan_segments([(int(s * sr), int(e * sr)) for s, e in intervals_sec], sr=sr, **kw)
+    return [(round(s / sr, 2), round(e / sr, 2)) for s, e in segs]
+
+
+def test_segments_merge_short_pauses():
+    assert _plan([(0, 3), (3.3, 6)]) == [(0.0, 6.0)]
+
+
+def test_segments_keep_long_pauses_and_drop_short_clips():
+    assert _plan([(0, 3), (5, 6)]) == [(0.0, 3.0)]
+
+
+def test_segments_split_long_regions_under_max():
+    segs = _plan([(0, 70)])
+    assert len(segs) == 3 and all(e - s <= 30 for s, e in segs)
+    assert segs[0][0] == 0.0 and segs[-1][1] == 70.0
